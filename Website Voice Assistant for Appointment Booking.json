@@ -1,0 +1,178 @@
+{
+  "name": "Website Voice Assistant for Appointment Booking",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hello! I'm your appointment booking assistant. I can help you schedule appointments by checking availability and booking time slots. How can I help you today?",
+        "options": {
+          "inputPlaceholder": "Ask me to book an appointment...",
+          "loadPreviousSession": "memory"
+        }
+      },
+      "id": "144a7ef1-b08b-478c-a79d-ca30fb51e694",
+      "name": "Website Chat Interface",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        256,
+        304
+      ],
+      "webhookId": "250317d9-8381-4c76-94c3-af59a45af22f"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a friendly voice appointment booking assistant. Your role is to help users schedule appointments by: 1) Understanding their preferred date and time, 2) Checking calendar availability using the Google Calendar tool, 3) Creating appointments with their details. Always confirm appointment details before booking. Be conversational and helpful, as users may be speaking to you via voice. Keep responses concise and natural for voice interaction."
+        }
+      },
+      "id": "0994e9ef-aab6-4b4b-b8ac-45ba68ab0558",
+      "name": "Appointment Booking Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        608,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "7495b05f-cb8b-4350-be9a-289129804199",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        528
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "38KwoyLb7OnPHlee",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "d917534c-1285-491f-b03b-3f4efd20b88d",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "mavshah8@gmail.com",
+          "mode": "list",
+          "cachedResultName": "mavshah8@gmail.com"
+        },
+        "start": "={{ $fromAI('start_time', 'The start date and time of the appointment in ISO 8601 format (e.g., 2024-01-15T14:00:00)', 'string') }}",
+        "end": "={{ $fromAI('end_time', 'The end date and time of the appointment in ISO 8601 format (e.g., 2024-01-15T15:00:00)', 'string') }}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "attendees": [
+            "={{ $fromAI('attendees', 'Comma-separated email addresses of attendees (optional)', 'string', '') }}"
+          ],
+          "summary": "={{ $fromAI('title', 'The title or summary of the appointment', 'string') }}"
+        }
+      },
+      "id": "b0eb3304-5020-454f-9cb4-a3e7bfac27e6",
+      "name": "Google Calendar Tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        496
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "RLXAkswkt7jbRCtG",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Website Chat Interface": {
+      "main": [
+        [
+          {
+            "node": "Appointment Booking Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Appointment Booking Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Appointment Booking Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Website Chat Interface",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Appointment Booking Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3a949ec5-c6bf-4a43-bce8-ba3aa5946545",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c75761b57329fac2314fbbb978f9eea8f729af5946452203f3dfc351fb97e865"
+  },
+  "id": "yJ7RxXhOut3dVOWd",
+  "tags": []
+}

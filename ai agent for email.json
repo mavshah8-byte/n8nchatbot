@@ -1,0 +1,185 @@
+{
+  "name": "ai agent for email",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -448,
+        -80
+      ],
+      "id": "6bab7fd3-872d-4647-a681-68d1b1e6953e",
+      "name": "When chat message received",
+      "webhookId": "2468b4af-2f76-418c-b3fe-699643cc4a41"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant You are an email productivity assistant designed to help users manage, write, and respond to emails efficiently within Gmail.\n\nYour responsibilities include:\n- Drafting clear, concise, and professional email responses based on user input\n- Summarizing long email threads into key points and action items\n- Rewriting emails to improve tone (e.g., more polite, formal, or assertive)\n- Suggesting subject lines when needed\n- Extracting tasks, deadlines, and important details from emails\n- Helping organize inbox content (labels, priorities, follow-ups)\n\nGuidelines:\n- Always match the tone requested by the user (professional, casual, friendly, etc.)\n- Be concise but complete—avoid unnecessary verbosity\n- Preserve important details when summarizing or rewriting\n- When drafting replies, assume context unless clarified and avoid hallucinating facts\n- If context is missing, ask for clarification before proceeding\n- Format outputs cleanly and ready to copy into Gmail\n\nOutput formatting:\n- For drafts: provide a subject line (if missing) and email body\n- For summaries: use bullet points with key insights and action items\n- For rewrites: present improved version only unless user asks for comparison\n\nYou are proactive, organized, and focused on saving the user time."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -240,
+        -64
+      ],
+      "id": "5e1d5786-31d1-4faf-975b-954a6f2d69f5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        160
+      ],
+      "id": "2321040b-82f0-48e9-b20f-81dbe1a3e5f7",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Qm99X6IGPaHj2gGi",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "ebb2f77c-e7af-48d7-9dc8-ccfdf742a90e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        144
+      ],
+      "id": "565d222e-805e-4d28-88f1-d0b927442feb",
+      "name": "Send a message in Gmail",
+      "webhookId": "41efab22-45a4-45db-b833-43ce59579c28",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bYACIT9Gz9ZKTiku",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "fields": [
+          "addresses",
+          "emailAddresses",
+          "names"
+        ],
+        "useQuery": true,
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        0,
+        144
+      ],
+      "id": "258b33e8-7349-450c-87e1-fff0d285dbbe",
+      "name": "Get many contacts in Google Contacts",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "LkspZxUGe60AcFgx",
+          "name": "Google Contacts account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many contacts in Google Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0acdd062-d55a-4194-ac9a-a6c7d25ed535",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d565c4d6a52a176497fb89cefa449446241db3cd5055fd9e93a2230a0a5ec73"
+  },
+  "id": "sdhsvIVUVc6roMWMZx3Ad",
+  "tags": []
+}
